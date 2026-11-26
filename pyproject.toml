@@ -1,0 +1,9 @@
+[project]
+name = "ams-knowledge-platform"
+version = "0.1.0"
+description = "Local zero-cost hybrid search and ticket triage MVP for AEM / AMS"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

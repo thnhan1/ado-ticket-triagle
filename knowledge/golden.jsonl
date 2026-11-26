@@ -1,0 +1,44 @@
+{"query":"visitors still see old banner on website after author published homepage","expected_ids":["AMS-1001","AMS-1040"],"notes":"Paraphrased stale dispatcher cache symptom"}
+{"query":"FLUSH replication 403 forbidden dispatcher invalidate.cache","expected_ids":["AMS-1002"],"notes":"Exact dispatcher allowedClients error"}
+{"query":"outdated CSS styles cached on edge servers after frontend deployment","expected_ids":["AMS-1003"],"notes":"CDN clientlib caching"}
+{"query":"JSON API endpoint leaks cached pricing data across different customer countries","expected_ids":["AMS-1004"],"notes":"Dynamic JSON erroneously cached"}
+{"query":"publish CPU spike every time shared global content is activated","expected_ids":["AMS-1005"],"notes":"statfileslevel 0 cache stampede"}
+{"query":"marketing campaign URLs with gclid and utm_campaign miss cache and hit publish","expected_ids":["AMS-1006"],"notes":"ignoreUrlParams issue"}
+{"query":"campaign page keeps returning 404 for an hour after going live","expected_ids":["AMS-1007"],"notes":"CDN negative caching of 404"}
+{"query":"ACS Commons TTL headers present in response but .ttl files not created","expected_ids":["AMS-1008"],"notes":"enableTTL missing"}
+{"query":"replication queue blocked behind huge video file with SocketTimeoutException","expected_ids":["AMS-1009"],"notes":"Head-of-line queue blockage"}
+{"query":"PKIX path building failed SSLHandshakeException on publish replication","expected_ids":["AMS-1010"],"notes":"TLS truststore missing intermediate CA"}
+{"query":"Sling Content Distribution failing due to missing parent folder on publish","expected_ids":["AMS-1011"],"notes":"SCD missing ancestor node"}
+{"query":"replication agent 401 unauthorized on /bin/receive after password change","expected_ids":["AMS-1012"],"notes":"Transport credentials stale"}
+{"query":"unpublished parent page but child pages are still live on public site","expected_ids":["AMS-1013"],"notes":"Non-cascading deactivation"}
+{"query":"form submissions created on publish never sync back to author inbox","expected_ids":["AMS-1014"],"notes":"Reverse distribution stalled"}
+{"query":"OutOfMemoryError when tree activating thousands of catalog pages","expected_ids":["AMS-1015"],"notes":"Durbo heap exhaustion"}
+{"query":"publish instance missed content updates while offline for OS patching","expected_ids":["AMS-1016"],"notes":"Max retries exhausted"}
+{"query":"slow search query traversed more than 100000 nodes on cq:Page","expected_ids":["AMS-1017","AMS-1020"],"notes":"Oak node traversal warning"}
+{"query":"newly uploaded images take an hour to show up in DAM search","expected_ids":["AMS-1018"],"notes":"Async Lucene index lag"}
+{"query":"CorruptIndexException Unexpected EOF in repository index after sudden reboot","expected_ids":["AMS-1019"],"notes":"CopyOnRead Lucene corruption"}
+{"query":"nightly sitemap job crashes hitting 100000 node traversal limit","expected_ids":["AMS-1020","AMS-1017"],"notes":"Unbounded QueryBuilder"}
+{"query":"sorting articles by publishDate in XPath is very slow","expected_ids":["AMS-1021"],"notes":"Missing ordered=true in Oak index"}
+{"query":"searching text inside PDF documents returns nothing in Assets","expected_ids":["AMS-1022"],"notes":"Tika PDFParser disabled"}
+{"query":"SegmentNotFoundException makes repository read-only during compaction","expected_ids":["AMS-1023"],"notes":"TarMK segment missing"}
+{"query":"GraphQL persisted query for content fragments by SKU is taking 6 seconds","expected_ids":["AMS-1024"],"notes":"Missing CF property index"}
+{"query":"custom OSGi bundle stuck in Installed state missing core components package version","expected_ids":["AMS-1025"],"notes":"Import-Package version mismatch"}
+{"query":"servlet returns 404 and component stays UNSATISFIED in Felix console","expected_ids":["AMS-1026"],"notes":"SCR unsatisfied reference due to PID typo"}
+{"query":"Sling Model fails to adapt because injected OSGi service threw NPE in activate","expected_ids":["AMS-1027"],"notes":"Sling Model @OSGiService failure"}
+{"query":"POST request writes nodes to JCR instead of hitting custom resourceType servlet","expected_ids":["AMS-1028"],"notes":"Missing sling.servlet.methods=POST"}
+{"query":"LinkageError loader constraint violation for Jackson ObjectMapper","expected_ids":["AMS-1029"],"notes":"Duplicate embedded Jackson classloader"}
+{"query":"deployed cfg.json OSGi settings ignored in favor of old Felix Web Console values","expected_ids":["AMS-1030"],"notes":"/apps/system/config override"}
+{"query":"TIFF photos stuck forever on Process Thumbnails in DAM workflow","expected_ids":["AMS-1033"],"notes":"Large CMYK TIFF heap stall"}
+{"query":"MP4 video uploads missing transcode renditions and black preview thumbnail","expected_ids":["AMS-1034"],"notes":"FFmpeg missing from PATH"}
+{"query":"CPU at 100 percent from endless loop of DAM Metadata WriteBack workflows","expected_ids":["AMS-1035"],"notes":"Workflow launcher infinite loop"}
+{"query":"browser stuck in ERR_TOO_MANY_REDIRECTS loop after Okta SAML login","expected_ids":["AMS-1041"],"notes":"X-Forwarded-Proto and clockTolerance"}
+{"query":"SSO login fails with SAML signature verification error after Azure AD cert rollover","expected_ids":["AMS-1042"],"notes":"IdP signing cert expired/rotated"}
+{"query":"POST form rejected with 403 Forbidden invalid CSRF token on publish","expected_ids":["AMS-1044"],"notes":"token.json blocked in dispatcher"}
+{"query":"shoppers get wrong foreign currency data from regional API response","expected_ids":["AMS-1004"],"notes":"Semantic paraphrase without exact lexical overlap"}
+{"query":"paid ads click tracking parameters slow down landing page response times","expected_ids":["AMS-1006"],"notes":"Semantic paraphrase of query param cache bypass"}
+{"query":"TLS certificate chain rejected when pushing content updates to live servers","expected_ids":["AMS-1010"],"notes":"Semantic paraphrase of PKIX replication failure"}
+{"query":"customer contact forms filled out on live site never arrive on authoring environment","expected_ids":["AMS-1014"],"notes":"Semantic paraphrase of reverse distribution stall"}
+{"query":"mobile app product lookup API very slow on uncached requests","expected_ids":["AMS-1024"],"notes":"Semantic paraphrase of GraphQL CF missing index"}
+{"query":"conflicting JSON library versions break incoming webhook parsing","expected_ids":["AMS-1029"],"notes":"Semantic paraphrase of Jackson LinkageError"}
+{"query":"company employees bounce infinitely back and forth when signing in","expected_ids":["AMS-1041"],"notes":"Semantic paraphrase of SAML redirect loop"}
+{"query":"brand new website looks completely unstyled without CSS for public guests","expected_ids":["AMS-1045"],"notes":"Semantic paraphrase of missing allowProxy clientlib"}

@@ -1,0 +1,128 @@
+- id: caching
+  name: Caching & CDN
+  description: Dispatcher cache invalidation, statfileslevel, TTL headers, and CDN edge caching issues
+  keywords:
+    - dispatcher
+    - cached
+    - caching
+    - flush
+    - invalidat
+    - stale
+    - statfileslevel
+    - cache-control
+    - cdn
+    - akamai
+    - cloudfront
+    - ttl
+    - ignoreurlparams
+  suggested_skill: cache-investigation
+  subcategories:
+    - dispatcher-cache
+    - cdn-cache
+    - ttl-headers
+
+- id: replication
+  name: Content Replication & Distribution
+  description: Publish queue blockages, Sling Content Distribution failures, replication agents, and transport errors
+  keywords:
+    - replicat
+    - publish queue
+    - blocked queue
+    - distribution
+    - sling-distribution
+    - transport
+    - durbo
+    - outbox
+    - reverse replication
+    - tree activation
+  suggested_skill: replication-troubleshooting
+  subcategories:
+    - publish-queue
+    - sling-distribution
+    - transport-ssl
+
+- id: oak-indexing
+  name: Oak Repository & Indexing
+  description: JCR/Oak node traversal warnings, slow XPath/SQL2 queries, Lucene async index lag, and index corruption
+  keywords:
+    - oak
+    - lucene
+    - traversal
+    - traversed
+    - index
+    - omnisearch
+    - fulltext
+    - querybuilder
+    - xpath
+    - jcr-sql2
+    - graphql
+    - segmentnotfound
+  suggested_skill: query-index-analysis
+  subcategories:
+    - lucene-index
+    - traversal-query
+    - index-corruption
+
+- id: osgi-sling
+  name: OSGi Bundles & Sling Resolution
+  description: Unresolved OSGi bundles, unsatisfied SCR component references, Sling servlet bindings, and classloading conflicts
+  keywords:
+    - osgi
+    - osgiservice
+    - bundle
+    - unsatisfied
+    - felix
+    - servlet
+    - sling model
+    - modelsfactory
+    - linkageerror
+    - noclassdeffound
+    - scr
+  suggested_skill: osgi-component-debugging
+  subcategories:
+    - bundle-lifecycle
+    - scr-reference
+    - servlet-resolution
+
+- id: dam-assets
+  name: DAM Assets & Workflows
+  description: DAM Update Asset workflow stalls, missing renditions, ImageMagick/FFmpeg processing errors, and metadata writeback loops
+  keywords:
+    - dam
+    - rendition
+    - adaptive image
+    - webp
+    - svg
+    - batik
+    - ffmpeg
+    - imagemagick
+    - xmp
+    - metadata writeback
+    - thumbnail
+  suggested_skill: dam-workflow-investigation
+  subcategories:
+    - asset-workflow
+    - rendition-generation
+    - metadata-writeback
+
+- id: auth-permissions
+  name: Authentication, SSO & Permissions
+  description: SAML 2.0 / Adobe IMS login loops, Closed User Group (CUG) access issues, JCR ACL denials, and CSRF token rejections
+  keywords:
+    - saml
+    - sso
+    - okta
+    - cug
+    - acl
+    - permission
+    - csrf
+    - login-token
+    - loginexception
+    - accessdenied
+    - idp
+    - allowproxy
+  suggested_skill: auth-acl-debugging
+  subcategories:
+    - saml-sso
+    - acl-cug
+    - csrf-filter
