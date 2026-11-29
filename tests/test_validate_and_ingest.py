@@ -95,6 +95,8 @@ def test_ingest_indexes_only_symptoms_not_rca_or_resolution(tmp_path: Path, proj
                 "subcategory": "dispatcher-cache",
                 "root_cause": "UNIQUE_SECRET_RCA_TOKEN_XYZ987",
                 "resolution": "UNIQUE_SECRET_RES_TOKEN_LMN654",
+                "ticket_links": ["https://jira.example.internal/browse/AMS-7777"],
+                "related_tickets": ["AMS-1001"],
             }
         )
         + "\n",
@@ -113,6 +115,10 @@ def test_ingest_indexes_only_symptoms_not_rca_or_resolution(tmp_path: Path, proj
     assert (out_dir / "ids.json").exists()
 
     repo = TicketRepository(out_dir / "ams_kb.db")
+    stored = repo.get_by_id("AMS-7777")
+    assert stored is not None
+    assert stored["ticket_links"] == ["https://jira.example.internal/browse/AMS-7777"]
+    assert stored["related_tickets"] == ["AMS-1001"]
     # Searching symptom words MUST hit
     assert len(repo.search_bm25("Homepage banner")) == 1
     # Searching tokens present ONLY in root_cause or resolution MUST return 0 hits

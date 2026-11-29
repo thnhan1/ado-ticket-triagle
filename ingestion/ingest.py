@@ -28,8 +28,11 @@ CREATE TABLE tickets (
     category TEXT NOT NULL,
     subcategory TEXT,
     root_cause TEXT NOT NULL,
+    workaround TEXT,
     resolution TEXT NOT NULL,
-    created TEXT
+    created TEXT,
+    ticket_links_json TEXT NOT NULL DEFAULT '[]',
+    related_tickets_json TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE INDEX idx_tickets_category ON tickets(category);
@@ -58,8 +61,9 @@ def build_sqlite_index(db_path: Path, tickets: list[dict[str, Any]]) -> None:
                 """
                 INSERT INTO tickets (
                     ticket_id, type, title, description,
-                    category, subcategory, root_cause, resolution, created
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    category, subcategory, root_cause, workaround, resolution, created,
+                    ticket_links_json, related_tickets_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 [
                     (
@@ -70,8 +74,11 @@ def build_sqlite_index(db_path: Path, tickets: list[dict[str, Any]]) -> None:
                         t["category"],
                         t["subcategory"],
                         t["root_cause"],
+                        t.get("workaround"),
                         t["resolution"],
                         t["created"],
+                        json.dumps(t.get("ticket_links") or []),
+                        json.dumps(t.get("related_tickets") or []),
                     )
                     for t in tickets
                 ],

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import sqlite3
 from contextlib import closing
+import json
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -70,7 +71,7 @@ def build_synonym_lookup(synonym_groups: Sequence[Sequence[str]]) -> dict[str, t
 def build_fts5_match_expression(
     raw_query: str,
     synonym_lookup: dict[str, tuple[str, ...]] | None = None,
-    max_tokens: int = 24,
+    max_tokens: int = 64,
 ) -> str:
     """
     Sanitize an arbitrary user query or stack trace into a safe FTS5 MATCH expression.
@@ -151,13 +152,30 @@ class TicketRepository:
             ).fetchall()
             return {str(r["ticket_id"]) for r in rows}
 
+    @staticmethod
+    def _deserialize_row(row: sqlite3.Row) -> dict[str, Any]:
+        data = dict(row)
+        links_raw = data.pop("ticket_links_json", "[]")
+        related_raw = data.pop("related_tickets_json", "[]")
+        try:
+            data["ticket_links"] = json.loads(links_raw) if links_raw else []
+        except json.JSONDecodeError:
+            data["ticket_links"] = []
+        try:
+            data["related_tickets"] = json.loads(related_raw) if related_raw else []
+        except json.JSONDecodeError:
+            data["related_tickets"] = []
+        data["ticket_url"] = data["ticket_links"][0] if data["ticket_links"] else None
+        data["completed_solution"] = data.get("resolution", "")
+        return data
+
     def get_by_id(self, ticket_id: str) -> dict[str, Any] | None:
         with closing(self._connect()) as conn:
             row = conn.execute(
                 "SELECT * FROM tickets WHERE ticket_id = ?",
                 (ticket_id,),
             ).fetchone()
-            return dict(row) if row else None
+            return self._deserialize_row(row) if row else None
 
     def get_by_ids(self, ticket_ids: Sequence[str]) -> dict[str, dict[str, Any]]:
         if not ticket_ids:
@@ -168,7 +186,7 @@ class TicketRepository:
                 f"SELECT * FROM tickets WHERE ticket_id IN ({placeholders})",
                 tuple(ticket_ids),
             ).fetchall()
-            return {str(r["ticket_id"]): dict(r) for r in rows}
+            return {str(r["ticket_id"]): self._deserialize_row(r) for r in rows}
 
     def search_bm25(
         self,

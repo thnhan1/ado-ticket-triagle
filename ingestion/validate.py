@@ -154,6 +154,31 @@ def load_and_validate_tickets(
                     )
                     continue
 
+            ticket_links_raw = record.get("ticket_links", [])
+            if ticket_links_raw is None:
+                ticket_links_raw = []
+            if not isinstance(ticket_links_raw, list) or not all(
+                isinstance(u, str) and u.strip() for u in ticket_links_raw
+            ):
+                errors.append(
+                    f"Line {line_no} ({ticket_id}): 'ticket_links' must be a list of non-empty strings."
+                )
+                continue
+
+            related_raw = record.get("related_tickets", [])
+            if related_raw is None:
+                related_raw = []
+            if not isinstance(related_raw, list) or not all(
+                isinstance(r, str) and r.strip() for r in related_raw
+            ):
+                errors.append(
+                    f"Line {line_no} ({ticket_id}): 'related_tickets' must be a list of non-empty strings."
+                )
+                continue
+
+            workaround_raw = record.get("workaround")
+            workaround = str(workaround_raw).strip() if workaround_raw is not None else None
+
             tickets.append(
                 {
                     "ticket_id": ticket_id,
@@ -163,8 +188,11 @@ def load_and_validate_tickets(
                     "category": category,
                     "subcategory": subcategory or None,
                     "root_cause": record["root_cause"].strip(),
+                    "workaround": workaround or None,
                     "resolution": record["resolution"].strip(),
                     "created": str(record.get("created") or "").strip() or None,
+                    "ticket_links": [u.strip() for u in ticket_links_raw],
+                    "related_tickets": [r.strip() for r in related_raw],
                 }
             )
 

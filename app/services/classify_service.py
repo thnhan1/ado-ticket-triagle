@@ -1,9 +1,10 @@
-"""Ticket classification service with keyword rules, anti-forced-classification gating, and duplicate detection."""
+"""Ticket classification service with imbalance calibration, multi-label detection, and duplicate check."""
 
 from __future__ import annotations
 
 import math
 import re
+import statistics
 from collections import defaultdict
 
 from app.config import Settings
@@ -29,13 +30,19 @@ class ClassifyService:
     """
     Hybrid k-NN voting + deterministic keyword rules + calibrated confidence gate.
 
-    Incorporates two safeguards from Augment Code's AI Ticket Triage patterns:
-    1. Anti-Forced-Classification (Signal Strength Gate): scales relative vote share
-       by absolute domain similarity / keyword evidence so out-of-domain or weak inputs
-       never produce artificially high confidence.
-    2. Semantic Duplicate Flag: highlights near-identical existing incidents when
+    Enhancements:
+    1. Class-Imbalance Mitigation: caps k-NN votes per category (top-3 neighbors) and
+       applies smoothed inverse-frequency weighting so large categories cannot overwhelm
+       minority categories by volume alone.
+    2. Multi-Label Detection: populates `predicted_categories` and `is_multi_label` when
+       an incident spans multiple subsystems simultaneously.
+    3. Anti-Forced-Classification (Signal Strength Gate): scales relative vote share
+       by absolute domain similarity / keyword evidence.
+    4. Semantic Duplicate Flag: highlights near-identical existing incidents when
        top cosine similarity exceeds duplicate_cosine_threshold (default 0.90).
     """
+
+    MAX_NEIGHBORS_PER_CATEGORY = 3
 
     def __init__(
         self,
@@ -59,25 +66,42 @@ class ClassifyService:
 
         categories = self._category_repo.list_all()
         cat_map = {c["id"]: c for c in categories}
+        cat_counts = self._search_service.category_counts()
+        non_zero_counts = [cnt for cnt in cat_counts.values() if cnt > 0]
+        median_count = statistics.median(non_zero_counts) if non_zero_counts else 1.0
 
-        raw_scores: dict[str, float] = {c["id"]: 0.0 for c in categories}
+        knn_scores: dict[str, float] = {c["id"]: 0.0 for c in categories}
+        knn_votes_used: dict[str, int] = defaultdict(int)
         subcat_scores: dict[tuple[str, str], float] = defaultdict(float)
         kw_hits_by_cat: dict[str, int] = {}
 
-        # 1. Excess-similarity squared voting with gentle 1/sqrt(rank) decay:
-        # Preserves multi-neighbor k-NN consensus across top 3..5 while suppressing tail noise.
+        # 1. Excess-similarity squared voting capped at top-3 neighbors per category
         baseline = 0.5 * self._settings.weak_signal_cosine_floor
         for rank_idx, cand in enumerate(candidates, start=1):
             cat_id = cand.ticket["category"]
-            if cat_id not in raw_scores:
+            if cat_id not in knn_scores:
                 continue
+            if knn_votes_used[cat_id] >= self.MAX_NEIGHBORS_PER_CATEGORY:
+                continue
+            knn_votes_used[cat_id] += 1
+
             excess_sim = max(0.0, cand.similarity - baseline)
             vote_weight = (cand.score * (excess_sim ** 2)) / math.sqrt(rank_idx)
-            raw_scores[cat_id] += vote_weight
+            knn_scores[cat_id] += vote_weight
 
             subcat = cand.ticket.get("subcategory")
             if subcat:
                 subcat_scores[(cat_id, subcat)] += vote_weight
+
+        # Apply smoothed inverse-frequency balancing factor to k-NN scores
+        raw_scores: dict[str, float] = {}
+        for cat_id, knn_val in knn_scores.items():
+            cnt = cat_counts.get(cat_id, 0)
+            if cnt > 0 and median_count > 0:
+                balance = max(0.55, min(1.65, (median_count / cnt) ** 0.35))
+            else:
+                balance = 1.0
+            raw_scores[cat_id] = knn_val * balance
 
         # 2. Deterministic keyword / prefix rule bonus from categories.yaml
         for cat in categories:
@@ -141,6 +165,15 @@ class ClassifyService:
             if conf > 0.0
         ]
 
+        # Multi-label detection: secondary categories that also carry strong signal
+        predicted_categories = [best_cat_id]
+        if gamma >= 0.45 and best_conf > 0.0:
+            secondary_floor = max(0.22, 0.50 * best_conf)
+            for cid, conf in calibrated[1:3]:
+                if conf >= secondary_floor and (kw_hits_by_cat.get(cid, 0) > 0 or knn_votes_used.get(cid, 0) >= 1):
+                    predicted_categories.append(cid)
+        is_multi_label = len(predicted_categories) > 1
+
         # Semantic duplicate check
         potential_duplicate = False
         duplicate_ticket_id: str | None = None
@@ -167,8 +200,10 @@ class ClassifyService:
                 subcategory=c.ticket.get("subcategory"),
                 score=c.score,
                 similarity=c.similarity,
+                ticket_url=c.ticket.get("ticket_url"),
+                ticket_links=c.ticket.get("ticket_links", []),
             )
-            for c in candidates[:5]
+            for c in sorted(candidates[:5], key=lambda item: (-item.similarity, -item.score))
         ]
 
         return ClassifyResponse(
@@ -176,6 +211,8 @@ class ClassifyService:
             subcategory=best_subcat,
             suggested_skill=best_cat_meta["suggested_skill"],
             confidence=best_conf,
+            predicted_categories=predicted_categories,
+            is_multi_label=is_multi_label,
             alternatives=alternatives,
             evidence=evidence,
             potential_duplicate=potential_duplicate,

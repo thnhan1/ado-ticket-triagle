@@ -35,7 +35,13 @@ def test_all_rest_endpoints(sample_kb_settings) -> None:
         # 3. Ticket detail
         r_ticket = client.get("/api/v1/tickets/AMS-1017")
         assert r_ticket.status_code == 200
-        assert r_ticket.json()["category"] == "oak-indexing"
+        ticket_data = r_ticket.json()
+        assert ticket_data["category"] == "oak-indexing"
+        assert ticket_data["workaround"]
+        assert ticket_data["completed_solution"] == ticket_data["resolution"]
+        assert ticket_data["ticket_url"].startswith("https://")
+        assert len(ticket_data["ticket_links"]) >= 1
+        assert len(ticket_data["related_tickets"]) >= 1
         assert client.get("/api/v1/tickets/AMS-9999").status_code == 404
 
         # 4. Hybrid search
@@ -61,7 +67,8 @@ def test_all_rest_endpoints(sample_kb_settings) -> None:
         assert r_cls.status_code == 200
         cls_data = r_cls.json()
         assert cls_data["category"] == "oak-indexing"
-        assert "evidence" in cls_data
+        assert len(cls_data["evidence"]) > 0
+        assert cls_data["evidence"][0]["ticket_url"].startswith("https://")
 
         # Invalid empty classify request -> 422
         assert client.post("/api/v1/classify", json={"title": "  ", "description": "abc"}).status_code == 422

@@ -63,6 +63,10 @@ class SearchService:
         self._embedder = embedder
         self._settings = settings
 
+    def category_counts(self) -> dict[str, int]:
+        """Return indexed ticket counts per category for class-imbalance calibration."""
+        return self._ticket_repo.count_by_category()
+
     def retrieve_candidates(
         self,
         query: str,
@@ -160,8 +164,13 @@ class SearchService:
                 category=c.ticket["category"],
                 subcategory=c.ticket.get("subcategory"),
                 root_cause=c.ticket["root_cause"],
+                workaround=c.ticket.get("workaround"),
                 resolution=c.ticket["resolution"],
+                completed_solution=c.ticket.get("completed_solution") or c.ticket["resolution"],
                 score=c.score,
+                ticket_url=c.ticket.get("ticket_url"),
+                ticket_links=c.ticket.get("ticket_links", []),
+                related_tickets=c.ticket.get("related_tickets", []),
             )
             for c in candidates
         ]

@@ -11,8 +11,13 @@ class SearchResultItem(BaseModel):
     category: str
     subcategory: str | None = None
     root_cause: str
+    workaround: str | None = None
     resolution: str
+    completed_solution: str | None = None
     score: float
+    ticket_url: str | None = None
+    ticket_links: list[str] = Field(default_factory=list)
+    related_tickets: list[str] = Field(default_factory=list)
 
 
 class SearchResponse(BaseModel):
@@ -30,8 +35,13 @@ class TicketDetail(BaseModel):
     category: str
     subcategory: str | None = None
     root_cause: str
+    workaround: str | None = None
     resolution: str
+    completed_solution: str | None = None
     created: str | None = None
+    ticket_url: str | None = None
+    ticket_links: list[str] = Field(default_factory=list)
+    related_tickets: list[str] = Field(default_factory=list)
 
 
 class CategorySummary(BaseModel):
@@ -78,6 +88,8 @@ class EvidenceTicket(BaseModel):
     subcategory: str | None = None
     score: float
     similarity: float
+    ticket_url: str | None = None
+    ticket_links: list[str] = Field(default_factory=list)
 
 
 class ClassifyResponse(BaseModel):
@@ -85,6 +97,8 @@ class ClassifyResponse(BaseModel):
     subcategory: str | None = None
     suggested_skill: str
     confidence: float
+    predicted_categories: list[str] = Field(default_factory=list)
+    is_multi_label: bool = False
     alternatives: list[AlternativeCategory]
     evidence: list[EvidenceTicket]
     potential_duplicate: bool = False
